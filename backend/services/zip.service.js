@@ -16,7 +16,6 @@ const ALLOWED_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx", ".html"];
 export const extractCodeFromZip = (zipBuffer, mode = "frontend") => {
   const zip = new AdmZip(zipBuffer);
 
-  // Mode ke hisaab se important folders ko sabse upar sort karo
   const priorityFolders =
     mode === "backend"
       ? ["routes/", "controllers/", "models/", "middlewares/"]
@@ -42,13 +41,10 @@ export const extractCodeFromZip = (zipBuffer, mode = "frontend") => {
 
     const entryPath = entry.entryName.replace(/\\/g, "/");
 
-    // Ignored folders skip karo
     if (IGNORED_DIRS.some((dir) => entryPath.includes(dir))) continue;
 
-    // Lockfiles aur minified files skip karo
     if (entryPath.includes("package-lock") || entryPath.endsWith(".min.js")) continue;
 
-    // Sirf valid code extensions allow karo
     const hasValidExt = ALLOWED_EXTENSIONS.some((ext) => entryPath.endsWith(ext));
     if (!hasValidExt) continue;
 

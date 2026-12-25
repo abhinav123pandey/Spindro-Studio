@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
-    // AI Quota control ke liye (taaki koi spam karke Gemini API limit exhaust na kare)
+    // AI Quota control
     aiGenerationsToday: {
       type: Number,
       default: 0,
@@ -46,7 +46,7 @@ const userSchema = new mongoose.Schema(
     },
     storageLimitBytes: {
       type: Number,
-      default: 20 * 1024 * 1024, // 50 MB Free Tier Limit
+      default: 20 * 1024 * 1024, // 20 MB Free Tier
     },
   },
   {
@@ -54,13 +54,11 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-// Note: Event ka naam hamesha "save" hota hai, field ka naam nahi
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Controller ko clean rakhne ke liye password compare method yahin bana diya
 userSchema.methods.comparePassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };

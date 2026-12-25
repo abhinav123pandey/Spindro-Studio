@@ -1,15 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
 
-// Priority order: Pehle best coding model, busy/slow hone par agla fallback model
 const FALLBACK_MODELS = [
 "gemini-4-hydrogen",
   "gemini-3.8-flash",
   "gemini-3.5-flash-lite"
 ];
 
-const MODEL_TIMEOUT_MS = 60 * 1000; // Har model ke liye 60 seconds limit
+const MODEL_TIMEOUT_MS = 60 * 1000;
 
-// Helper: Ek single model ko 60s timeout ke saath call karna
 const callModelWithTimeout = async (ai, modelName, prompt) => {
     const controller = new AbortController();
     let timeoutId;

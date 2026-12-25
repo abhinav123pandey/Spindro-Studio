@@ -19,7 +19,7 @@ const mockProjectSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    // Isme resources aur unka dummy data array save rahega
+    // for resources and dummy data array 
     // Example: { products: [{ id: "1", name: "Shoes", price: 1999 }], users: [...] }
     resources: {
       type: mongoose.Schema.Types.Mixed,
@@ -31,7 +31,7 @@ const mockProjectSchema = new mongoose.Schema(
   }
 );
 
-// TTL Index: 24 ghante (86400 seconds) baad purane mock projects MongoDB khud delete kar dega
+// TTL Index: 24 hrs
 mockProjectSchema.index({ createdAt: 1 }, { expireAfterSeconds: 86400 });
 
 const MockProject = mongoose.model("MockProject", mockProjectSchema);
