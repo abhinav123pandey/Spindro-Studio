@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const SPRING = { type: "spring", stiffness: 320, damping: 28 };
 
@@ -23,11 +24,10 @@ function SpindroLogo({ isDark }) {
     <motion.div
       whileHover={{ rotate: 180, scale: 1.08 }}
       transition={{ duration: 0.5, ease: EASE_OUT }}
-      className={`h-11 w-11 rounded-2xl flex items-center justify-center shadow-lg shrink-0 ${
-        isDark
+      className={`h-11 w-11 rounded-2xl flex items-center justify-center shadow-lg shrink-0 ${isDark
           ? "bg-gradient-to-tr from-emerald-600 via-teal-500 to-amber-500 shadow-emerald-900/40"
           : "bg-gradient-to-tr from-pink-500 via-amber-500 to-cyan-500 shadow-pink-500/25"
-      }`}
+        }`}
     >
       <svg
         viewBox="0 0 24 24"
@@ -110,7 +110,7 @@ export default function AuthPage() {
       if (typeof googleLogin === "function") {
         await googleLogin(credential);
       } else {
-        const res = await fetch("http://localhost:3000/api/auth/google", {
+        const res = await fetch(`${API_BASE}/api/auth/google`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -128,17 +128,15 @@ export default function AuthPage() {
   };
 
   const mutedText = isDark ? "text-zinc-400" : "text-slate-600";
-  const inputClass = `w-full px-3.5 py-2.5 rounded-xl text-sm border focus:outline-none transition ${
-    isDark
+  const inputClass = `w-full px-3.5 py-2.5 rounded-xl text-sm border focus:outline-none transition ${isDark
       ? "bg-black/40 border-emerald-900/50 text-zinc-100 placeholder-zinc-500 focus:border-emerald-400"
       : "bg-white/75 border-amber-500/20 text-slate-900 placeholder-slate-400 focus:border-pink-500"
-  }`;
+    }`;
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-300 flex flex-col relative z-10 ${
-        isDark ? "text-zinc-100" : "text-slate-900"
-      }`}
+      className={`min-h-screen transition-colors duration-300 flex flex-col relative z-10 ${isDark ? "text-zinc-100" : "text-slate-900"
+        }`}
     >
       {/* Top Minimal Bar */}
       <motion.header
@@ -149,9 +147,8 @@ export default function AuthPage() {
       >
         <Link
           to="/"
-          className={`flex items-center gap-2 text-xs font-semibold transition ${
-            isDark ? "text-zinc-400 hover:text-emerald-300" : "text-slate-600 hover:text-pink-600"
-          }`}
+          className={`flex items-center gap-2 text-xs font-semibold transition ${isDark ? "text-zinc-400 hover:text-emerald-300" : "text-slate-600 hover:text-pink-600"
+            }`}
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
@@ -163,11 +160,10 @@ export default function AuthPage() {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className={`p-2.5 rounded-xl border transition cursor-pointer ${
-            isDark
+          className={`p-2.5 rounded-xl border transition cursor-pointer ${isDark
               ? "bg-black/30 border-emerald-900/50 text-zinc-300 hover:border-emerald-500/50"
               : "bg-white/80 border-amber-500/20 text-slate-600 hover:border-pink-400 shadow-xs"
-          }`}
+            }`}
         >
           {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
         </motion.button>
@@ -206,22 +202,20 @@ export default function AuthPage() {
               <motion.div
                 animate={{ x: ["-100%", "200%"] }}
                 transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                className={`h-full w-1/2 ${
-                  isDark
+                className={`h-full w-1/2 ${isDark
                     ? "bg-gradient-to-r from-transparent via-emerald-400 to-amber-400"
                     : "bg-gradient-to-r from-transparent via-pink-500 to-cyan-500"
-                }`}
+                  }`}
               />
             </div>
 
             <div className="p-7">
               {/* Animated Tab Switcher */}
               <div
-                className={`grid grid-cols-2 p-1 rounded-xl mb-6 border ${
-                  isDark
+                className={`grid grid-cols-2 p-1 rounded-xl mb-6 border ${isDark
                     ? "bg-black/40 border-emerald-900/50"
                     : "bg-white/60 border-amber-500/20"
-                }`}
+                  }`}
               >
                 {[
                   { id: "login", label: "Sign In" },
@@ -233,23 +227,21 @@ export default function AuthPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => switchMode(tab.id)}
-                      className={`relative py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                        active
+                      className={`relative py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${active
                           ? "text-white"
                           : isDark
-                          ? "text-zinc-400 hover:text-zinc-200"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
+                            ? "text-zinc-400 hover:text-zinc-200"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="authTabPill"
                           transition={SPRING}
-                          className={`absolute inset-0 rounded-lg -z-10 ${
-                            isDark
+                          className={`absolute inset-0 rounded-lg -z-10 ${isDark
                               ? "bg-emerald-600"
                               : "bg-gradient-to-r from-pink-500 to-amber-500"
-                          }`}
+                            }`}
                         />
                       )}
                       {tab.label}
@@ -273,17 +265,15 @@ export default function AuthPage() {
               {/* Divider */}
               <div className="my-5 flex items-center gap-3">
                 <div
-                  className={`h-px flex-1 ${
-                    isDark ? "bg-emerald-900/40" : "bg-amber-500/15"
-                  }`}
+                  className={`h-px flex-1 ${isDark ? "bg-emerald-900/40" : "bg-amber-500/15"
+                    }`}
                 />
                 <span className={`text-[10px] font-mono uppercase tracking-wider ${mutedText}`}>
                   or with email
                 </span>
                 <div
-                  className={`h-px flex-1 ${
-                    isDark ? "bg-emerald-900/40" : "bg-amber-500/15"
-                  }`}
+                  className={`h-px flex-1 ${isDark ? "bg-emerald-900/40" : "bg-amber-500/15"
+                    }`}
                 />
               </div>
 
@@ -347,11 +337,10 @@ export default function AuthPage() {
                   whileTap={{ scale: 0.97 }}
                   type="submit"
                   disabled={loading}
-                  className={`laser-beam w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-md disabled:opacity-50 ${
-                    isDark
+                  className={`laser-beam w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-md disabled:opacity-50 ${isDark
                       ? "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/30"
                       : "bg-gradient-to-r from-pink-500 to-amber-500 hover:opacity-95 shadow-pink-500/20"
-                  }`}
+                    }`}
                 >
                   {loading ? (
                     <>
@@ -368,11 +357,10 @@ export default function AuthPage() {
               </form>
 
               <div
-                className={`mt-5 pt-4 border-t flex items-center justify-center gap-2 text-[11px] ${
-                  isDark
+                className={`mt-5 pt-4 border-t flex items-center justify-center gap-2 text-[11px] ${isDark
                     ? "border-emerald-900/40 text-zinc-400"
                     : "border-amber-500/15 text-slate-500"
-                }`}
+                  }`}
               >
                 <ShieldCheck
                   className={`w-3.5 h-3.5 ${isDark ? "text-emerald-400" : "text-cyan-600"}`}
