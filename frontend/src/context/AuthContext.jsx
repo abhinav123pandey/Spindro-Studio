@@ -4,8 +4,9 @@ import { apiFetch } from "../utils/api";
 const AuthContext = createContext();
 
 const USER_CACHE_KEY = "spindro_user_cache";
+const TOKEN_KEY = "spindro_token";
 const QUOTA_STORAGE_PREFIX = "spindro_quota_";
-export const FREE_TIER_LIMIT_BYTES = 20 * 1024 * 1024; // 50 MB
+export const FREE_TIER_LIMIT_BYTES = 20 * 1024 * 1024; // 20 MB
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -20,7 +21,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [storageUsedBytes, setStorageUsedBytes] = useState(0);
 
-  // User ke email/id ke hisaab se 50 MB usage load karo
+  // User ke email/id ke hisaab se usage load karo
   const syncUserQuota = (userData) => {
     if (!userData) {
       setStorageUsedBytes(0);
@@ -32,6 +33,17 @@ export function AuthProvider({ children }) {
     const effectiveUsed = Math.max(localUsed, serverUsed);
     localStorage.setItem(key, String(effectiveUsed));
     setStorageUsedBytes(effectiveUsed);
+  };
+
+  const persistSession = (res) => {
+    if (res?.token) {
+      localStorage.setItem(TOKEN_KEY, res.token);
+    }
+    if (res?.user) {
+      setUser(res.user);
+      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(res.user));
+      syncUserQuota(res.user);
+    }
   };
 
   useEffect(() => {
@@ -54,6 +66,7 @@ export function AuthProvider({ children }) {
         if (msg.includes("401") || msg.includes("unauthorized") || msg.includes("token")) {
           setUser(null);
           localStorage.removeItem(USER_CACHE_KEY);
+          localStorage.removeItem(TOKEN_KEY);
         } else if (user) {
           syncUserQuota(user);
         }
@@ -73,11 +86,7 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    if (res?.user) {
-      setUser(res.user);
-      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(res.user));
-      syncUserQuota(res.user);
-    }
+    persistSession(res);
     return res;
   };
 
@@ -86,11 +95,7 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: JSON.stringify({ name, email, password }),
     });
-    if (res?.user) {
-      setUser(res.user);
-      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(res.user));
-      syncUserQuota(res.user);
-    }
+    persistSession(res);
     return res;
   };
 
@@ -99,11 +104,7 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: JSON.stringify({ credential }),
     });
-    if (res?.user) {
-      setUser(res.user);
-      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(res.user));
-      syncUserQuota(res.user);
-    }
+    persistSession(res);
     return res;
   };
 
@@ -116,6 +117,7 @@ export function AuthProvider({ children }) {
     setUser(null);
     setStorageUsedBytes(0);
     localStorage.removeItem(USER_CACHE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
   };
 
   const canUploadBytes = (incomingBytes) => {

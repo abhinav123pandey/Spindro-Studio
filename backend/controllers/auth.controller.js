@@ -37,8 +37,9 @@ export const register = async (req, res, next) => {
 
     res.cookie("accessToken", token, cookieOptions);
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
+      token,
       user: formatUser(user),
     });
   } catch (err) {
